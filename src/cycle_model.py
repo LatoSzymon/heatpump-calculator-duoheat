@@ -340,6 +340,24 @@ class HeatPumpCycle:
             fluid, p_evap_pa, h_evap_vap * 1e3, c1.h.val * 1e3, n=8
         )
 
+        
+        """
+        Po co wgl są te całe smooth?
+        Ponieważ w obiegu temperatury znacząco maleją/spadają. Nie można połączyć punktów pojedynczą, ukośną linią.
+        np. pomiędzy sprężarką a skraplaczem temperatura najpierw gwałtownie spada, potem podczas skraplania jest w miarę stała
+        aby na końcu znów opaść w dół (dochładzanie czieczy)
+        
+        smooth łączą wiele punktów pośrednich w jedną, zamkniętą ścieżkę.
+        [c1, c2] - punkty od sssania sprężarki do tłoczenia sprężarki 
+        *_desup - schładzanie pary w skraplaczu. Jakieś 12 punktów pośrednich gdzie gaz z pkt 2 stygnie przy stałym ciśnieniu skraplania aż do
+        osiągnięcia limitu nasycenia
+        [*_cond_vap, *_cond_liq] - Właściwe skraplanie. Dwa punkty na samej kopule dwufazowej. Początek skraplania (vap) i jego koniec (liq) (prosta linia - stała)
+        *_sub = Dochładzanie cieczy w skraplaczu - stąd ten nagły spadek na koniec linii
+        *_thr = Dławienie w zaworze rozprężnym. 15 punktów gdzie w stałej entalpii spada ciśnienie i temperatura a rośnie entropia (lekko wygięta linia z 3 -> 4)
+        [*_evap_vap] - Parowanie w parowniku. Z końca dławienia (pkt.4) poziomy odcinek aż do linii pary nasyconej w parowniku
+        *_sup - Przegrzewanie pary w parowniku. 8 punktów wznoszących się po izobarze parowania do linii nasycenia temperatury ssania sprężarki
+        [c1] - zamknięcie pętli. Powtórzenie pkt 1 żeby wszystko się złożyło w całość
+        """
         smooth_p = [c1.p.val, c2.p.val] + p_desup + [p_cond_bar, p_cond_bar] + p_sub + p_thr + [p_evap_bar] + p_sup + [c1.p.val]
         smooth_T = [c1.T.val, c2.T.val] + t_desup + [p.t_cond_c, p.t_cond_c] + t_sub + t_thr + [p.t_evap_c] + t_sup + [c1.T.val]
         smooth_h = [c1.h.val, c2.h.val] + h_desup + [h_cond_vap, h_cond_liq] + h_sub + h_thr + [h_evap_vap] + h_sup + [c1.h.val]
